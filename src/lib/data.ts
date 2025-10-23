@@ -1,6 +1,6 @@
 import 'server-only'; // Ensures this code runs only on the server
 import fs from 'fs';
-import xlsx from 'xlsx';
+import * as xlsx from 'xlsx';
 
 export type TimeEntry = {
   id: number;
