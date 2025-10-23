@@ -32,11 +32,13 @@ export async function trackTime(picker: string): Promise<TimeEntry> {
       let updatedEntry: TimeEntry;
 
       if (runningEntryIndex > -1) {
+        // Found an existing running entry, so stop it.
         const runningEntry = timeEntries[runningEntryIndex];
         runningEntry.finishDate = new Date();
         updatedEntry = runningEntry;
         timeEntries[runningEntryIndex] = updatedEntry;
       } else {
+        // No running entry found, so start a new one.
         const newEntry: TimeEntry = {
           id: nextId++,
           picker,
@@ -65,8 +67,8 @@ export async function getExcelFileBuffer(): Promise<Buffer> {
             : '';
         return [
             entry.picker,
-            entry.startDate,
-            entry.finishDate,
+            entry.startDate.toLocaleString(),
+            entry.finishDate ? entry.finishDate.toLocaleString() : 'In progress',
             duration
         ];
     });
@@ -91,7 +93,6 @@ export async function getExcelFileBuffer(): Promise<Buffer> {
 
     xlsx.utils.book_append_sheet(workbook, worksheet, sheetName);
 
-    // xlsx.write returns a Uint8Array, we need to convert to a buffer for Node.js
     const buffer = xlsx.write(workbook, { bookType: 'xlsx', type: 'buffer' });
     return buffer as Buffer;
 }
