@@ -50,7 +50,6 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
   const [value, setValue] = useState('');
   const [isConfigOpen, setConfigOpen] = useState(false);
   
-  // Use filePath from URL search params as the source of truth
   const configPath = searchParams.get('filePath') || 'C:\\Users\\Documents\\TimeSheet.xlsx';
   const [tempPath, setTempPath] = useState(configPath);
 
@@ -72,7 +71,6 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
     startTransition(async () => {
       try {
         const result = await handleTrackTime(value, configPath);
-        // After tracking, refresh the page to get latest data including picker options
         router.refresh(); 
         
         if (result.finishDate === null) {
@@ -98,14 +96,10 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
 
   const handleSaveConfig = () => {
     setConfigOpen(false);
-    toast({
-        title: 'Configuration Saved',
-        description: `File path updated. Refreshing options...`,
-    });
-    // Update the URL and refresh the page to reload data
-    const newSearchParams = new URLSearchParams(searchParams.toString());
+    const newSearchParams = new URLSearchParams();
     newSearchParams.set('filePath', tempPath);
-    router.push(`?${newSearchParams.toString()}`);
+    // Force a full page reload to get new picker options from the server
+    window.location.search = newSearchParams.toString();
   }
 
   return (
@@ -146,7 +140,7 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
                         key={option}
                         value={option}
                         onSelect={(currentValue) => {
-                            setValue(currentValue === value ? "" : currentValue);
+                            setValue(currentValue === value ? '' : currentValue);
                             setOpen(false);
                         }}
                         >
@@ -180,7 +174,7 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
           </Button>
         </CardContent>
         <CardFooter className="flex justify-between items-center">
-            <p className="text-sm text-muted-foreground truncate max-w-[200px]" title={configPath}>File: {configPath.split('\\').pop()?.split('/').pop()}</p>
+            <p className="text-sm text-muted-foreground truncate max-w-[200px]" title={configPath}>{configPath ? `File: ${configPath.split('\\').pop()?.split('/').pop()}` : 'No file selected'}</p>
           <Button variant="ghost" size="sm" onClick={() => setConfigOpen(true)}>
             <Settings className="mr-2 h-4 w-4" />
             Config
