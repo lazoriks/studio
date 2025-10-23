@@ -1,4 +1,6 @@
 import 'server-only'; // Ensures this code runs only on the server
+import fs from 'fs';
+import xlsx from 'xlsx';
 
 export type TimeEntry = {
   id: number;
@@ -11,7 +13,7 @@ export type TimeEntry = {
 let timeEntries: TimeEntry[] = [];
 let nextId = 1;
 
-const pickerOptions = [
+const defaultPickerOptions = [
   'Project Phoenix',
   'Marketing Campaign',
   'Client Call - Acme Corp',
@@ -22,14 +24,26 @@ const pickerOptions = [
 ];
 
 // Simulate reading picker options from an Excel column
-export async function getPickerOptions(): Promise<string[]> {
-  // In a real scenario, this would involve reading an Excel file.
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(pickerOptions);
-    }, 200); // Simulate network delay
-  });
+export async function getPickerOptions(filePath?: string): Promise<string[]> {
+  if (filePath && fs.existsSync(filePath)) {
+    try {
+      const workbook = xlsx.readFile(filePath);
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      // Assuming options are in the first column (A)
+      const json = xlsx.utils.sheet_to_json(worksheet, { header: 1 });
+      const options = json.map(row => (row as any)[0]).filter(String);
+      if (options.length > 0) {
+        return options;
+      }
+    } catch (error) {
+      console.error('Error reading Excel file:', error);
+      // Fallback to default options if file is invalid
+    }
+  }
+  return Promise.resolve(defaultPickerOptions);
 }
+
 
 // Simulate reading all time entries
 export async function getTimeEntries(): Promise<TimeEntry[]> {
@@ -41,8 +55,8 @@ export async function getTimeEntries(): Promise<TimeEntry[]> {
 }
 
 // Simulate writing a time entry to Excel
-export async function trackTime(picker: string): Promise<TimeEntry> {
-  return new Promise((resolve) => {
+export async function trackTime(picker: string, filePath?: string): Promise<TimeEntry> {
+  return new Promise((resolve, reject) => {
     setTimeout(() => {
       // Find the most recent entry for the given picker that is still running
       const runningEntry = timeEntries.find(
@@ -67,7 +81,27 @@ export async function trackTime(picker: string): Promise<TimeEntry> {
         updatedEntry = newEntry;
       }
       
-      resolve(updatedEntry);
+      if (filePath && fs.existsSync(filePath)) {
+        try {
+            const workbook = xlsx.readFile(filePath);
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            
+            // This is a simplified write operation. A real app would be more robust.
+            const newRow = [updatedEntry.picker, updatedEntry.startDate, updatedEntry.finishDate];
+            xlsx.utils.sheet_add_aoa(worksheet, [newRow], { origin: -1 });
+            xlsx.writeFile(workbook, filePath);
+            
+            resolve(updatedEntry);
+
+        } catch (error) {
+            console.error("Failed to write to Excel file:", error);
+            reject(new Error("Failed to write to Excel file."));
+        }
+      } else {
+        // If no file path, just update in memory
+        resolve(updatedEntry);
+      }
     }, 500); // Simulate write delay
   });
 }

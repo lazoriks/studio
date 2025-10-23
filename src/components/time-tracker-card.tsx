@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Check, ChevronsUpDown, Settings, Timer, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -40,13 +41,17 @@ import { cn } from '@/lib/utils';
 import type { TimeEntry } from '@/lib/data';
 
 export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptions: string[], initialEntries: TimeEntry[] }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
   const [isConfigOpen, setConfigOpen] = useState(false);
-  const [configPath, setConfigPath] = useState('C:\\Users\\Documents\\TimeSheet.xlsx');
+  
+  // Use filePath from URL search params as the source of truth
+  const configPath = searchParams.get('filePath') || 'C:\\Users\\Documents\\TimeSheet.xlsx';
   const [tempPath, setTempPath] = useState(configPath);
 
   const isTracking = useMemo(() => {
@@ -66,7 +71,10 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
 
     startTransition(async () => {
       try {
-        const result = await handleTrackTime(value);
+        const result = await handleTrackTime(value, configPath);
+        // After tracking, refresh the page to get latest data including picker options
+        router.refresh(); 
+        
         if (result.finishDate === null) {
             toast({
                 title: 'Time tracking started',
@@ -89,12 +97,15 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
   };
 
   const handleSaveConfig = () => {
-    setConfigPath(tempPath);
     setConfigOpen(false);
     toast({
         title: 'Configuration Saved',
-        description: `File path updated.`,
+        description: `File path updated. Refreshing options...`,
     });
+    // Update the URL and refresh the page to reload data
+    const newSearchParams = new URLSearchParams(searchParams.toString());
+    newSearchParams.set('filePath', tempPath);
+    router.push(`?${newSearchParams.toString()}`);
   }
 
   return (
@@ -170,7 +181,7 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
           </Button>
         </CardContent>
         <CardFooter className="flex justify-between items-center">
-            <p className="text-sm text-muted-foreground truncate max-w-[200px]" title={configPath}>File: {configPath.split('\\').pop()}</p>
+            <p className="text-sm text-muted-foreground truncate max-w-[200px]" title={configPath}>File: {configPath.split('\\').pop()?.split('/').pop()}</p>
           <Button variant="ghost" size="sm" onClick={() => setConfigOpen(true)}>
             <Settings className="mr-2 h-4 w-4" />
             Config
@@ -183,7 +194,7 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
             <DialogHeader>
             <DialogTitle>Configuration</DialogTitle>
             <DialogDescription>
-                Set the path to your Excel file. This is for display purposes only.
+                Set the absolute path to your Excel file. The first column will be used for picker options.
             </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -191,11 +202,11 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
                     <Label htmlFor="path" className="text-right">
                         File Path
                     </Label>
-                    <Input id="path" defaultValue={tempPath} onChange={(e) => setTempPath(e.target.value)} className="col-span-3" />
+                    <Input id="path" value={tempPath} onChange={(e) => setTempPath(e.target.value)} className="col-span-3" />
                 </div>
             </div>
             <DialogFooter>
-            <Button onClick={handleSaveConfig}>Save changes</Button>
+            <Button onClick={handleSaveConfig}>Save and Refresh</Button>
             </DialogFooter>
         </DialogContent>
       </Dialog>
