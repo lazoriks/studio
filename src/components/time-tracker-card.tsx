@@ -129,7 +129,7 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
               >
                 <span className="truncate">
                     {value
-                    ? pickerOptions.find((option) => option.toLowerCase() === value.toLowerCase())
+                    ? value
                     : 'Select a task...'}
                 </span>
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -146,15 +146,14 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
                         key={option}
                         value={option}
                         onSelect={(currentValue) => {
-                            const selectedValue = pickerOptions.find(o => o.toLowerCase() === currentValue);
-                            setValue(selectedValue && selectedValue.toLowerCase() === value.toLowerCase() ? '' : selectedValue || '');
+                            setValue(currentValue === value ? "" : currentValue);
                             setOpen(false);
                         }}
                         >
                         <Check
                             className={cn(
                             'mr-2 h-4 w-4',
-                            value.toLowerCase() === option.toLowerCase() ? 'opacity-100' : 'opacity-0'
+                            value === option ? 'opacity-100' : 'opacity-0'
                             )}
                         />
                         {option}
