@@ -2,9 +2,7 @@ import { getTimeEntries } from '@/app/actions';
 import { TimeTrackerCard } from '@/components/time-tracker-card';
 import type { TimeEntry } from '@/lib/data';
 
-export default async function Home({ searchParams }: { searchParams: { [key: string]: string | string[] | undefined }}) {
-  const filePath = typeof searchParams.filePath === 'string' ? searchParams.filePath : undefined;
-  
+export default async function Home() {
   // Fetch initial data on the server
   const initialEntries: TimeEntry[] = await getTimeEntries();
 
