@@ -35,7 +35,7 @@ export function TimeTrackerCard({ initialEntries }: { initialEntries: TimeEntry[
   const [value, setValue] = useState('');
   const [isConfigOpen, setConfigOpen] = useState(false);
   
-  const configPath = searchParams.get('filePath') || 'C:\\Users\\Documents\\TimeSheet.xlsx';
+  const configPath = searchParams.get('filePath') || 'C:\\Users\\1234\\Documents\\TimeSheet.xlsx';
   const [tempPath, setTempPath] = useState(configPath);
 
   const isTracking = useMemo(() => {
