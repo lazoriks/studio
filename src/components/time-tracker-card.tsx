@@ -56,6 +56,7 @@ export function TimeTrackerCard({ initialEntries }: { initialEntries: TimeEntry[
                 description: `Stopped tracking "${result.picker}".`,
             });
         }
+        setValue('');
       } catch (error) {
         toast({
           title: 'An error occurred',
@@ -95,7 +96,7 @@ export function TimeTrackerCard({ initialEntries }: { initialEntries: TimeEntry[
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-headline">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M21.25 12H18.75"/><path d="M18.75 12C18.75 8.27208 15.7279 5.25 12 5.25"/><path d="M12 2.25V4.75"/><path d="M12 4.75C8.27208 4.75 5.25 7.77208 5.25 11.5"/><path d="M2.75 11.5H5.25"/><path d="M5.25 11.5C5.25 15.2279 8.27208 18.25 12 18.25"/><path d="M12 21.75V19.25"/><path d="M12 19.25C15.7279 19.25 18.75 16.2279 18.75 12.5"/><path d="M15 9.75L12 12.75L10.5 11.25"/></svg>
-          Excel Time Tracker
+          Time Tracker
         </CardTitle>
         <CardDescription>Enter a name/task and press the button to start or stop tracking time.</CardDescription>
       </CardHeader>

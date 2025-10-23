@@ -3,8 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Excel Time Tracker',
-  description: 'A simple app to track time in an Excel-like fashion.',
+  title: 'Time Tracker',
+  description: 'A simple app to track time.',
 };
 
 export default function RootLayout({
