@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, ChevronsUpDown, Settings, Timer, Loader2 } from 'lucide-react';
+import { Settings, Timer, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -12,19 +12,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import {
     Dialog,
     DialogContent,
@@ -37,16 +24,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from '@/hooks/use-toast';
 import { handleTrackTime } from '@/app/actions';
-import { cn } from '@/lib/utils';
 import type { TimeEntry } from '@/lib/data';
 
-export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptions: string[], initialEntries: TimeEntry[] }) {
+export function TimeTrackerCard({ initialEntries }: { initialEntries: TimeEntry[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   
-  const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
   const [isConfigOpen, setConfigOpen] = useState(false);
   
@@ -62,7 +47,7 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
     if (!value) {
       toast({
         title: 'Error',
-        description: 'Please select a task to track.',
+        description: 'Please enter a task to track.',
         variant: 'destructive',
       });
       return;
@@ -96,9 +81,8 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
 
   const handleSaveConfig = () => {
     setConfigOpen(false);
-    const newSearchParams = new URLSearchParams();
+    const newSearchParams = new URLSearchParams(window.location.search);
     newSearchParams.set('filePath', tempPath);
-    // Force a full page reload to get new picker options from the server
     window.location.search = newSearchParams.toString();
   }
 
@@ -110,54 +94,14 @@ export function TimeTrackerCard({ pickerOptions, initialEntries }: { pickerOptio
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M21.25 12H18.75"/><path d="M18.75 12C18.75 8.27208 15.7279 5.25 12 5.25"/><path d="M12 2.25V4.75"/><path d="M12 4.75C8.27208 4.75 5.25 7.77208 5.25 11.5"/><path d="M2.75 11.5H5.25"/><path d="M5.25 11.5C5.25 15.2279 8.27208 18.25 12 18.25"/><path d="M12 21.75V19.25"/><path d="M12 19.25C15.7279 19.25 18.75 16.2279 18.75 12.5"/><path d="M15 9.75L12 12.75L10.5 11.25"/></svg>
             Excel Time Tracker
           </CardTitle>
-          <CardDescription>Select a task and start tracking your time.</CardDescription>
+          <CardDescription>Enter a task and start tracking your time.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                role="combobox"
-                aria-expanded={open}
-                className="w-full justify-between"
-              >
-                <span className="truncate">
-                    {value
-                    ? value
-                    : 'Select a task...'}
-                </span>
-                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-              <Command>
-                <CommandInput placeholder="Search tasks..." />
-                <CommandList>
-                    <CommandEmpty>No task found.</CommandEmpty>
-                    <CommandGroup>
-                    {pickerOptions.map((option) => (
-                        <CommandItem
-                        key={option}
-                        value={option}
-                        onSelect={(currentValue) => {
-                            setValue(currentValue === value ? '' : currentValue);
-                            setOpen(false);
-                        }}
-                        >
-                        <Check
-                            className={cn(
-                            'mr-2 h-4 w-4',
-                            value === option ? 'opacity-100' : 'opacity-0'
-                            )}
-                        />
-                        {option}
-                        </CommandItem>
-                    ))}
-                    </CommandGroup>
-                </CommandList>
-              </Command>
-            </PopoverContent>
-          </Popover>
+          <Input 
+            placeholder="Enter a task..."
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+          />
 
           <Button
             onClick={handleTrack}
